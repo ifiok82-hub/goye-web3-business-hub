@@ -3,9 +3,6 @@ import React, { useState, useEffect, useCallback } from 'react';
 import ProductCardWithImage from './ProductCardWithImage';
 import { FLAGSHIP_PRODUCTS } from '../lib/products';
 
-export { FLAGSHIP_PRODUCTS };
-export const PRODUCTS = FLAGSHIP_PRODUCTS;
-
 export default function LockedProducts() {
   const [unlockedIds, setUnlockedIds] = useState<number[]>([]);
 

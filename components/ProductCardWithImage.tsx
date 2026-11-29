@@ -32,18 +32,9 @@ export default function ProductCardWithImage({
   const [showContent, setShowContent] = useState(false);
 
   useEffect(() => {
-    if (serverUnlocked) {
-      setPurchased(true);
-    }
+    setPurchased(serverUnlocked);
     if (typeof window === 'undefined') return;
     try {
-      const saved = window.localStorage.getItem('purchased_products');
-      if (saved) {
-        const parsed = JSON.parse(saved);
-        if (Array.isArray(parsed) && parsed.includes(product.id)) {
-          setPurchased(true);
-        }
-      }
       const savedReceipt = window.localStorage.getItem(`goye_receipt_${product.id}`);
       if (savedReceipt) {
         const parsedReceipt = JSON.parse(savedReceipt) as PaymentReceipt;
@@ -71,7 +62,7 @@ export default function ProductCardWithImage({
       return;
     }
 
-    // STEP 1 — Authenticate with username + payments scope and verify server-side via /api/auth/pi
+    // STEP 1 — Authenticate with username + payments scope (also recovers any incomplete payment)
     setStatusMsg('Requesting Pi authentication & payments permission...');
     try {
       const auth = await Pi.authenticate(['username', 'payments'], handleIncompletePayment);
@@ -177,7 +168,7 @@ export default function ProductCardWithImage({
               method: 'POST',
               credentials: 'include',
               headers: { 'Content-Type': 'application/json' },
-              body: JSON.stringify({ paymentId, txid }),
+              body: JSON.stringify({ paymentId, txid, productId: targetProduct.id }),
             })
               .then(async (r) => {
                 const data = await r.json().catch(() => ({}));
@@ -269,7 +260,30 @@ export default function ProductCardWithImage({
               body: JSON.stringify({ paymentId }),
             }).catch(() => undefined);
           },
-          onError: (error: unknown) => {
+          onError: (error: unknown, pendingPayment?: unknown) => {
+            if (
+              pendingPayment &&
+              typeof pendingPayment === 'object' &&
+              'identifier' in pendingPayment
+            ) {
+              setStatusMsg('Clearing unfinished previous payment...');
+              handleIncompletePayment(pendingPayment)
+                .then((res) => {
+                  setLoading(false);
+                  setStatusMsg(null);
+                  setErrorMsg(
+                    res?.status === 'completed'
+                      ? 'Previous payment completed — refreshing access.'
+                      : 'Cleared unfinished previous payment. Please tap Buy again.'
+                  );
+                })
+                .catch(() => {
+                  setLoading(false);
+                  setStatusMsg(null);
+                  setErrorMsg('A previous pending payment needs clearing. Please retry.');
+                });
+              return;
+            }
             const msg =
               error instanceof Error
                 ? error.message

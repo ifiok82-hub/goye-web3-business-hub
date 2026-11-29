@@ -10,15 +10,18 @@ export function getPiApiBase(): string {
 }
 
 export function getPiApiKeyOrNull(): string | null {
-  const raw = (process.env.PI_API_KEY || process.env.PI_NETWORK_API_KEY || '').trim();
-  const key = raw
-    .replace(/^['"]|['"]$/g, '')
-    .replace(/^Key\s+/i, '')
-    .trim();
-  if (!key || key === 'NOT CONFIGURED') {
-    return null;
+  for (const candidate of [process.env.PI_API_KEY, process.env.PI_NETWORK_API_KEY]) {
+    if (!candidate) continue;
+    const key = candidate
+      .trim()
+      .replace(/^['"]|['"]$/g, '')
+      .replace(/^Key\s+/i, '')
+      .trim();
+    if (key && !/^(NOT CONFIGURED|YOUR_|MY_)/i.test(key)) {
+      return key;
+    }
   }
-  return key;
+  return null;
 }
 
 export function getPiApiKeyStatus(): 'CONFIGURED' | 'NOT CONFIGURED' {

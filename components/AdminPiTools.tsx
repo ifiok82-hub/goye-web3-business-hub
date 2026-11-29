@@ -16,6 +16,7 @@ interface DiagnosticsState {
   serverSandbox: boolean | null;
   network: string;
   piApiKeyStatus: 'CONFIGURED' | 'NOT CONFIGURED' | 'UNKNOWN';
+  keyLiveCheck: string;
   approveRouteOk: boolean;
   completeRouteOk: boolean;
   authRouteStatus: string;
@@ -38,7 +39,7 @@ export default function AdminPiTools() {
     try {
       const sdkReady = await initPiSdk();
       const [statusRes, approveRes, completeRes, authRes] = await Promise.all([
-        fetch('/api/pi/status', { cache: 'no-store', credentials: 'include' }).catch(() => null),
+        fetch('/api/pi/status?verifyKey=1', { cache: 'no-store', credentials: 'include' }).catch(() => null),
         fetch('/api/pi/approve', { method: 'GET', cache: 'no-store', credentials: 'include' }).catch(() => null),
         fetch('/api/pi/complete', { method: 'GET', cache: 'no-store', credentials: 'include' }).catch(() => null),
         fetch('/api/auth/pi', { method: 'GET', cache: 'no-store', credentials: 'include' }).catch(() => null),
@@ -60,6 +61,8 @@ export default function AdminPiTools() {
             : statusData?.piApiKeyStatus === 'NOT CONFIGURED'
               ? 'NOT CONFIGURED'
               : 'UNKNOWN',
+        keyLiveCheck:
+          typeof statusData?.keyLiveCheck === 'string' ? statusData.keyLiveCheck : 'UNKNOWN',
         approveRouteOk: Boolean(approveRes?.ok),
         completeRouteOk: Boolean(completeRes?.ok),
         authRouteStatus: authData?.authenticated
@@ -117,6 +120,7 @@ export default function AdminPiTools() {
     }
 
     // STEP 2 — Create 0.01 Pi payment and verify server approval & completion
+    let serverError: string | null = null;
     try {
       appendLog('STEP 2: Calling Pi.createPayment(0.01 Pi)...');
 
@@ -137,8 +141,9 @@ export default function AdminPiTools() {
               const data = await r.json().catch(() => ({}));
               appendLog(`APPROVE RESPONSE ${r.status}: ${JSON.stringify(data)}`);
               if (!r.ok || !data?.approved) {
+                serverError = data?.error || `Approve failed (${r.status})`;
                 setLoading(false);
-                throw new Error(data?.error || `Approve failed (${r.status})`);
+                throw new Error(serverError || 'Approve failed');
               }
             });
             appendLog(`READY FOR APPROVAL: ${paymentId}`);
@@ -158,7 +163,8 @@ export default function AdminPiTools() {
                   `PAID CONFIRMED • Receipt: ${data?.receipt?.receiptId || 'N/A'} | TX: ${data.txid}`
                 );
               } else {
-                appendLog(`COMPLETE FAILED (${r.status}): ${data?.error || 'Unverified'}`);
+                serverError = data?.error || 'Unverified';
+                appendLog(`COMPLETE FAILED (${r.status}): ${serverError}`);
               }
               setLoading(false);
             });
@@ -166,7 +172,7 @@ export default function AdminPiTools() {
             return completePromise;
           },
           onCancel: (id: string) => {
-            appendLog(`PAYMENT CANCELLED: ${id}`);
+            appendLog(serverError ? `CANCELLED AFTER SERVER ERROR: ${serverError}` : `PAYMENT CANCELLED: ${id}`);
             setLoading(false);
             return fetch('/api/pi/cancel', {
               method: 'POST',
@@ -175,16 +181,28 @@ export default function AdminPiTools() {
               body: JSON.stringify({ paymentId: id }),
             }).catch(() => undefined);
           },
-          onError: (error: unknown) => {
+          onError: (error: unknown, pendingPayment?: unknown) => {
+            if (
+              pendingPayment &&
+              typeof pendingPayment === 'object' &&
+              'identifier' in pendingPayment
+            ) {
+              appendLog(`PENDING PAYMENT DETECTED -> Clearing via /api/pi/incomplete...`);
+              handleIncompletePayment(pendingPayment).then((res) => {
+                appendLog(`INCOMPLETE RESULT: ${JSON.stringify(res)}`);
+                setLoading(false);
+              });
+              return;
+            }
             const msg = error instanceof Error ? error.message : JSON.stringify(error);
-            appendLog(`PAYMENT ERROR: ${msg}`);
+            appendLog(`PAYMENT ERROR: ${serverError || msg}`);
             setLoading(false);
           },
         }
       );
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err);
-      appendLog(`BUY ERROR: ${msg}`);
+      appendLog(`BUY ERROR: ${serverError || msg}`);
       setLoading(false);
     }
   };
@@ -233,10 +251,12 @@ export default function AdminPiTools() {
             <div className="text-slate-400">PI_API_KEY Status</div>
             <div
               className={`font-mono font-bold ${
-                diag?.piApiKeyStatus === 'CONFIGURED' ? 'text-emerald-400' : 'text-red-400'
+                diag?.piApiKeyStatus === 'CONFIGURED' && diag?.keyLiveCheck?.startsWith('ACCEPTED')
+                  ? 'text-emerald-400'
+                  : 'text-red-400'
               }`}
             >
-              {diag ? diag.piApiKeyStatus : 'Checking...'}
+              {diag ? `${diag.piApiKeyStatus} • ${diag.keyLiveCheck}` : 'Checking...'}
             </div>
           </div>
 

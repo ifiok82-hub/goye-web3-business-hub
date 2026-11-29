@@ -110,10 +110,17 @@ export async function POST(req: Request) {
       );
     }
 
-    const productId =
-      parsed?.metadata?.productId !== undefined ? Number(parsed.metadata.productId) : undefined;
+    const rawProductId =
+      parsed?.metadata?.productId !== undefined ? parsed.metadata.productId : body?.productId;
+    const productId = rawProductId !== undefined ? Number(rawProductId) : undefined;
     const product = productId && !Number.isNaN(productId) ? getProductById(productId) : undefined;
-    const amount = Number(parsed?.amount || product?.price || 0);
+    const amount = Number(parsed?.amount ?? product?.price ?? 0);
+    if (product && typeof parsed?.amount === 'number' && Number(parsed.amount) < product.price) {
+      return NextResponse.json(
+        { error: `Payment amount mismatch: expected ${product.price} Pi, got ${parsed.amount} Pi.` },
+        { status: 400 }
+      );
+    }
     const userUid = typeof parsed?.user_uid === 'string' ? parsed.user_uid : 'verified_pioneer';
     const paidAt = new Date().toISOString();
 
