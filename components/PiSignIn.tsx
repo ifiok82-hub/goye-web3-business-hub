@@ -6,7 +6,6 @@ import {
   handleIncompletePayment,
   hasPiSdk,
   initPiSdk,
-  isPiSandboxClient,
 } from '../lib/piClient';
 
 interface VerifiedPiUser {
@@ -18,9 +17,11 @@ function isPiEnvironment(): boolean {
   if (typeof window === 'undefined') return false;
   const ua = typeof window.navigator !== 'undefined' ? window.navigator.userAgent || '' : '';
   const ref = typeof document !== 'undefined' ? document.referrer || '' : '';
+  const host = window.location.hostname || '';
   const inIframe = window.self !== window.top;
   return (
     Boolean(window.Pi) ||
+    host.includes('pinet.com') ||
     /PiBrowser/i.test(ua) ||
     (inIframe && /minepi|pinet|piappengine|socialchain/i.test(ref))
   );
@@ -162,7 +163,6 @@ export default function PiSignIn() {
 
       if (available && isPiEnvironment() && !autoAttemptedRef.current) {
         autoAttemptedRef.current = true;
-        // Only auto-authenticate if no verified server session is already loaded
         fetch('/api/auth/pi', { cache: 'no-store', credentials: 'include' })
           .then((r) => (r.ok ? r.json() : null))
           .then((data) => {
@@ -195,15 +195,9 @@ export default function PiSignIn() {
   if (user) {
     return (
       <div className="flex items-center gap-2">
-        <span
-          className="px-3.5 py-2 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-semibold text-xs sm:text-sm inline-flex items-center gap-2 whitespace-nowrap"
-          title={`Verified Pi UID: ${user.uid}`}
-        >
+        <span className="px-4 py-2 rounded-full bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-semibold text-xs sm:text-sm inline-flex items-center gap-2 whitespace-nowrap">
           <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          <span>@{user.username}</span>
-          <span className="text-[10px] uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-200">
-            {isPiSandboxClient() ? 'Testnet' : 'Mainnet'}
-          </span>
+          <span>Pi Verified Testnet</span>
         </span>
         <button
           type="button"

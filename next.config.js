@@ -9,12 +9,34 @@ const nextConfig = {
   async headers() {
     return [
       {
+        source: '/pi-app-validation.txt',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-cache',
+          },
+          {
+            key: 'Content-Type',
+            value: 'text/plain',
+          },
+        ],
+      },
+      {
+        source: '/',
+        headers: [
+          {
+            key: 'Cache-Control',
+            value: 'no-cache, no-store, must-revalidate',
+          },
+        ],
+      },
+      {
         source: '/:path*',
         headers: [
           {
             key: 'Content-Security-Policy',
             value:
-              "frame-ancestors 'self' https://*.minepi.com https://*.pinet.com https://*.pi.app https://*.pi-browser.app https://app-studio.minepi.com https://appstudio.minepi.com https://*.piappengine.com https://*.vercel.app https://*.google.com; frame-src 'self' https://*.minepi.com https://*.pinet.com https://*.pi.app https://*.pi-browser.app https://*.socialchain.app https://*.piappengine.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://sdk.minepi.com https://*.minepi.com https://*.pinet.com; connect-src 'self' https://socialchain.app https://api.minepi.com https://*.minepi.com https://*.pinet.com https://*.pi.app https://*.pi-browser.app wss:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:;",
+              "frame-ancestors 'self' https://*.pinet.com https://*.minepi.com https://*.pi.app https://*.pi-browser.app https://app-studio.minepi.com https://appstudio.minepi.com https://*.piappengine.com https://*.vercel.app https://*.google.com https://*.googleusercontent.com https://*.usercontent.goog https://*.run.app https:; frame-src 'self' https://*.minepi.com https://*.pinet.com https://*.pi.app https://*.pi-browser.app https://*.socialchain.app https://*.piappengine.com; script-src 'self' 'unsafe-inline' 'unsafe-eval' https://sdk.minepi.com https://*.minepi.com https://*.pinet.com https://*.google.com https://*.gstatic.com; connect-src 'self' https://api.testnet.minepi.com https://backend.appstudio-u7cm9zhmha0ruwv8.piappengine.com https://api.minepi.com https://socialchain.app https://*.minepi.com https://*.pinet.com https://*.pi.app https://*.pi-browser.app https://*.run.app wss: ws:; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https:; font-src 'self' data: https:;",
           },
         ],
       },

@@ -26,7 +26,7 @@ export function loadPiSdk(): Promise<boolean> {
   sdkLoadPromise = new Promise<boolean>((resolve) => {
     try {
       const existing = document.querySelector(
-        'script[src="https://sdk.minepi.com/pi-sdk.js"]'
+        'script[src^="https://sdk.minepi.com/pi-sdk.js"]'
       );
       if (existing) {
         if (window.Pi) {
@@ -40,7 +40,7 @@ export function loadPiSdk(): Promise<boolean> {
       }
 
       const script = document.createElement('script');
-      script.src = 'https://sdk.minepi.com/pi-sdk.js';
+      script.src = 'https://sdk.minepi.com/pi-sdk.js?v=GOYE-ALLOW-FIX';
       script.async = true;
       script.onload = () => resolve(Boolean(window.Pi));
       script.onerror = () => resolve(false);
@@ -67,6 +67,7 @@ export async function initPiSdk(): Promise<boolean> {
 
     if (!sdkInitialized) {
       const sandbox = isPiSandboxClient();
+      console.log('PI INIT ON', window.location.hostname);
       await Promise.resolve(window.Pi.init({ version: '2.0', sandbox }));
       sdkInitialized = true;
     }
