@@ -1,5 +1,6 @@
 import crypto from 'node:crypto';
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
+import { corsOptionsResponse, jsonWithCors } from '@/lib/cors';
 import {
   isPiSandboxServer,
   PiPlatformApiError,
@@ -63,13 +64,18 @@ function verifySessionToken(token: string | undefined): SessionPayload | null {
   }
 }
 
+export async function OPTIONS(req: NextRequest) {
+  return corsOptionsResponse(req);
+}
+
 export async function GET(req: NextRequest) {
   const cookie = req.cookies.get(SESSION_COOKIE)?.value;
   const session = verifySessionToken(cookie);
   if (!session) {
-    return NextResponse.json({ authenticated: false, user: null }, { status: 200 });
+    return jsonWithCors(req, { authenticated: false, user: null }, { status: 200 });
   }
-  return NextResponse.json(
+  return jsonWithCors(
+    req,
     {
       authenticated: true,
       user: { uid: session.uid, username: session.username },
@@ -85,7 +91,8 @@ export async function POST(req: NextRequest) {
     const accessToken = typeof body?.accessToken === 'string' ? body.accessToken.trim() : '';
 
     if (!accessToken) {
-      return NextResponse.json(
+      return jsonWithCors(
+        req,
         { authenticated: false, error: 'Missing Pi accessToken.' },
         { status: 400 }
       );
@@ -95,7 +102,8 @@ export async function POST(req: NextRequest) {
 
     const clientUid = body?.user?.uid ? String(body.user.uid) : undefined;
     if (clientUid && clientUid !== verifiedUser.uid) {
-      return NextResponse.json(
+      return jsonWithCors(
+        req,
         { authenticated: false, error: 'Authenticated Pi user UID mismatch.' },
         { status: 403 }
       );
@@ -108,7 +116,8 @@ export async function POST(req: NextRequest) {
       exp,
     });
 
-    const response = NextResponse.json(
+    const response = jsonWithCors(
+      req,
       {
         authenticated: true,
         user: {
@@ -134,20 +143,21 @@ export async function POST(req: NextRequest) {
     return response;
   } catch (err) {
     if (err instanceof PiPlatformApiError) {
-      return NextResponse.json(
+      return jsonWithCors(
+        req,
         { authenticated: false, error: err.message, details: err.details },
         { status: err.status }
       );
     }
     const message = err instanceof Error ? err.message : 'Pi authentication verification failed.';
-    return NextResponse.json({ authenticated: false, error: message }, { status: 500 });
+    return jsonWithCors(req, { authenticated: false, error: message }, { status: 500 });
   }
 }
 
 export async function DELETE(req: NextRequest) {
   const isHttps =
     req.headers.get('x-forwarded-proto') === 'https' || req.url.startsWith('https://');
-  const response = NextResponse.json({ authenticated: false, user: null }, { status: 200 });
+  const response = jsonWithCors(req, { authenticated: false, user: null }, { status: 200 });
   response.cookies.set(SESSION_COOKIE, '', {
     httpOnly: true,
     sameSite: isHttps ? 'none' : 'lax',

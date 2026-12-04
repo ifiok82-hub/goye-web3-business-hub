@@ -3,9 +3,11 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { CheckCircle2, LogOut, AlertCircle } from 'lucide-react';
 import {
+  API_BASE,
   handleIncompletePayment,
   hasPiSdk,
   initPiSdk,
+  isAppStudioOrigin,
 } from '../lib/piClient';
 
 interface VerifiedPiUser {
@@ -36,7 +38,7 @@ export default function PiSignIn() {
 
   const syncServerSession = async () => {
     try {
-      const res = await fetch('/api/auth/pi', {
+      const res = await fetch(`${API_BASE}/auth/pi`, {
         cache: 'no-store',
         credentials: 'include',
       });
@@ -82,10 +84,14 @@ export default function PiSignIn() {
       );
       const accessToken = auth?.accessToken;
       if (!accessToken || typeof accessToken !== 'string') {
+        if (isAppStudioOrigin()) {
+          console.log('[Pi] App Studio auth skipped without blocking.');
+          return;
+        }
         throw new Error('Pi did not return an access token.');
       }
 
-      const res = await fetch('/api/auth/pi', {
+      const res = await fetch(`${API_BASE}/auth/pi`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -102,6 +108,10 @@ export default function PiSignIn() {
 
       const data = await res.json().catch(() => ({}));
       if (!res.ok || !data?.authenticated || !data?.user?.username || !data?.user?.uid) {
+        if (isAppStudioOrigin()) {
+          console.log('[Pi] App Studio auth verification non-blocking status:', res.status);
+          return;
+        }
         throw new Error(
           typeof data?.error === 'string' && data.error
             ? data.error
@@ -125,6 +135,10 @@ export default function PiSignIn() {
       window.dispatchEvent(new CustomEvent('goye:entitlements-updated'));
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : String(err || 'Pi sign-in cancelled or failed.');
+      if (isAppStudioOrigin()) {
+        console.log('[Pi] App Studio non-blocking auth note:', msg);
+        return;
+      }
       if (!isAuto) {
         setErrorMsg(msg || 'Pi sign-in failed. Please allow access and retry.');
       }
@@ -135,7 +149,7 @@ export default function PiSignIn() {
 
   const handleSignOut = async () => {
     try {
-      await fetch('/api/auth/pi', { method: 'DELETE', credentials: 'include' });
+      await fetch(`${API_BASE}/auth/pi`, { method: 'DELETE', credentials: 'include' });
     } catch {
       // Ignore network errors on sign out
     }
@@ -163,7 +177,7 @@ export default function PiSignIn() {
 
       if (available && isPiEnvironment() && !autoAttemptedRef.current) {
         autoAttemptedRef.current = true;
-        fetch('/api/auth/pi', { cache: 'no-store', credentials: 'include' })
+        fetch(`${API_BASE}/auth/pi`, { cache: 'no-store', credentials: 'include' })
           .then((r) => (r.ok ? r.json() : null))
           .then((data) => {
             if (mounted && !data?.authenticated) {

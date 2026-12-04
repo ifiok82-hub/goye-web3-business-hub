@@ -2,6 +2,7 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import ProductCardWithImage from './ProductCardWithImage';
 import { FLAGSHIP_PRODUCTS } from '../lib/products';
+import { API_BASE } from '../lib/piClient';
 
 export default function LockedProducts() {
   const [unlockedIds, setUnlockedIds] = useState<number[]>([]);
@@ -42,7 +43,7 @@ export default function LockedProducts() {
     try {
       const uid = window.sessionStorage?.getItem('pi_user_uid');
       if (uid) {
-        const res = await fetch(`/api/pi/orders?userUid=${encodeURIComponent(uid)}`);
+        const res = await fetch(`${API_BASE}/pi/orders?userUid=${encodeURIComponent(uid)}`);
         if (res.ok) {
           const data = await res.json().catch(() => ({}));
           if (Array.isArray(data?.entitlements)) {

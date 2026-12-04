@@ -1,10 +1,15 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
+import { corsOptionsResponse, jsonWithCors } from '@/lib/cors';
 import {
   createServerOrder,
   getOrderById,
   getUserEntitlements,
 } from '@/lib/piPaymentsStore';
 import { getProductById } from '@/lib/products';
+
+export async function OPTIONS(req: NextRequest) {
+  return corsOptionsResponse(req);
+}
 
 export async function GET(req: NextRequest) {
   try {
@@ -15,16 +20,16 @@ export async function GET(req: NextRequest) {
     if (orderId) {
       const order = await getOrderById(orderId);
       if (!order) {
-        return NextResponse.json({ error: 'Order not found' }, { status: 404 });
+        return jsonWithCors(req, { error: 'Order not found' }, { status: 404 });
       }
-      return NextResponse.json({ order });
+      return jsonWithCors(req, { order });
     }
 
     const entitlements = await getUserEntitlements(userUid);
-    return NextResponse.json({ entitlements });
+    return jsonWithCors(req, { entitlements });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to load orders';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return jsonWithCors(req, { error: message }, { status: 500 });
   }
 }
 
@@ -36,7 +41,7 @@ export async function POST(req: NextRequest) {
 
     const product = getProductById(productId);
     if (!product) {
-      return NextResponse.json({ error: 'Invalid productId' }, { status: 400 });
+      return jsonWithCors(req, { error: 'Invalid productId' }, { status: 400 });
     }
 
     const order = await createServerOrder({
@@ -44,7 +49,7 @@ export async function POST(req: NextRequest) {
       userUid,
     });
 
-    return NextResponse.json({
+    return jsonWithCors(req, {
       orderId: order.orderId,
       productId: product.id,
       amount: order.expectedAmount,
@@ -56,6 +61,6 @@ export async function POST(req: NextRequest) {
     });
   } catch (err) {
     const message = err instanceof Error ? err.message : 'Failed to create order';
-    return NextResponse.json({ error: message }, { status: 500 });
+    return jsonWithCors(req, { error: message }, { status: 500 });
   }
 }

@@ -26,7 +26,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       >
         {children}
         <Script
-          src="https://sdk.minepi.com/pi-sdk.js?v=GOYE-ALLOW-FIX"
+          src="https://sdk.minepi.com/pi-sdk.js?v=GOYE-PINET-LINKED"
           strategy="afterInteractive"
         />
       </body>

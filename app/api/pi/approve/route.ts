@@ -1,33 +1,52 @@
-import { NextResponse } from 'next/server';
+import { corsOptionsResponse, jsonWithCors } from '@/lib/cors';
 import { getPiApiBase, getPiApiKeyOrNull } from '@/lib/piPlatform';
 
-export async function GET() {
-  return NextResponse.json({ route: '/api/pi/approve', available: true }, { status: 200 });
+export async function OPTIONS(req: Request) {
+  return corsOptionsResponse(req);
+}
+
+export async function GET(req: Request) {
+  return jsonWithCors(
+    req,
+    { route: '/api/pi/approve', available: true },
+    { status: 200 }
+  );
 }
 
 export async function POST(req: Request) {
   const startedAt = Date.now();
+  const origin = req.headers.get('origin') || 'direct';
+
   try {
     const body = await req.json().catch(() => ({}));
     const rawId = body?.paymentId || body?.payment_id;
     const paymentId = typeof rawId === 'string' ? rawId.trim() : '';
 
+    const apiKey = getPiApiKeyOrNull();
+    console.log(
+      'APPROVE START',
+      paymentId || '(missing)',
+      'KEY EXISTS?',
+      Boolean(apiKey),
+      'ORIGIN:',
+      origin
+    );
+
     if (!paymentId) {
-      return NextResponse.json({ error: 'paymentId is required' }, { status: 400 });
+      return jsonWithCors(req, { approved: false, error: 'paymentId is required' }, { status: 400 });
     }
 
-    const apiKey = getPiApiKeyOrNull();
     if (!apiKey) {
-      console.error('APPROVE ERROR: PI_API_KEY is not configured on server');
-      return NextResponse.json(
-        { approved: false, error: 'PI_API_KEY is not configured on server' },
+      console.error('PI_API_KEY MISSING IN VERCEL');
+      return jsonWithCors(
+        req,
+        { approved: false, error: 'PI_API_KEY MISSING IN VERCEL' },
         { status: 500 }
       );
     }
 
     const piApiBase = getPiApiBase();
     const approveUrl = `${piApiBase}/v2/payments/${encodeURIComponent(paymentId)}/approve`;
-    console.log('APPROVE START', { paymentId, approveUrl });
 
     const res = await fetch(approveUrl, {
       method: 'POST',
@@ -37,7 +56,7 @@ export async function POST(req: Request) {
       },
       body: JSON.stringify({}),
       cache: 'no-store',
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(4000),
     });
 
     const rawText = await res.text();
@@ -50,6 +69,7 @@ export async function POST(req: Request) {
 
     console.log('APPROVE RESULT', {
       paymentId,
+      origin,
       status: res.status,
       ms: Date.now() - startedAt,
       body: rawText,
@@ -58,7 +78,7 @@ export async function POST(req: Request) {
     if (!res.ok) {
       const lower = rawText.toLowerCase();
       if (lower.includes('already_approved') || lower.includes('already approved')) {
-        return NextResponse.json({
+        return jsonWithCors(req, {
           success: true,
           approved: true,
           alreadyApproved: true,
@@ -68,7 +88,8 @@ export async function POST(req: Request) {
 
       const piMessage =
         parsed?.message || parsed?.error || rawText || `Pi approve failed (${res.status})`;
-      return NextResponse.json(
+      return jsonWithCors(
+        req,
         {
           approved: false,
           error: `Pi API ${res.status}: ${piMessage}`,
@@ -79,7 +100,7 @@ export async function POST(req: Request) {
       );
     }
 
-    return NextResponse.json({
+    return jsonWithCors(req, {
       success: true,
       approved: true,
       paymentId,
@@ -87,10 +108,12 @@ export async function POST(req: Request) {
     });
   } catch (e: any) {
     console.error('APPROVE EXCEPTION', {
+      origin,
       ms: Date.now() - startedAt,
       error: e?.message || e,
     });
-    return NextResponse.json(
+    return jsonWithCors(
+      req,
       { approved: false, error: e?.message || 'Approve request failed on server' },
       { status: 500 }
     );

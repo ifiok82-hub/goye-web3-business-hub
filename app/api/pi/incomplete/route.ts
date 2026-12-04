@@ -1,9 +1,15 @@
-import { NextResponse } from 'next/server';
+import { corsOptionsResponse, jsonWithCors } from '@/lib/cors';
 import { getPiApiBase, getPiApiKeyOrNull } from '@/lib/piPlatform';
 import { markPaymentCompletedAndFulfill } from '@/lib/piPaymentsStore';
 import { getProductById } from '@/lib/products';
 
+export async function OPTIONS(req: Request) {
+  return corsOptionsResponse(req);
+}
+
 export async function POST(req: Request) {
+  const origin = req.headers.get('origin') || 'direct';
+
   try {
     const body = await req.json().catch(() => ({}));
     const rawId =
@@ -11,14 +17,15 @@ export async function POST(req: Request) {
     const paymentId = typeof rawId === 'string' ? rawId.trim() : '';
 
     if (!paymentId) {
-      return NextResponse.json({ error: 'paymentId is required' }, { status: 400 });
+      return jsonWithCors(req, { error: 'paymentId is required' }, { status: 400 });
     }
 
     const apiKey = getPiApiKeyOrNull();
     if (!apiKey) {
-      console.error('INCOMPLETE: PI_API_KEY MISSING ON SERVER');
-      return NextResponse.json(
-        { error: 'PI_API_KEY is NOT CONFIGURED on server' },
+      console.error('PI_API_KEY MISSING IN VERCEL');
+      return jsonWithCors(
+        req,
+        { error: 'PI_API_KEY MISSING IN VERCEL' },
         { status: 500 }
       );
     }
@@ -29,17 +36,18 @@ export async function POST(req: Request) {
       'Content-Type': 'application/json',
     };
 
-    console.log('INCOMPLETE START', { paymentId, piApiBase });
+    console.log('INCOMPLETE START', { paymentId, origin, piApiBase });
 
     const getRes = await fetch(
       `${piApiBase}/v2/payments/${encodeURIComponent(paymentId)}`,
-      { method: 'GET', headers, cache: 'no-store', signal: AbortSignal.timeout(8000) }
+      { method: 'GET', headers, cache: 'no-store', signal: AbortSignal.timeout(6000) }
     );
 
     if (!getRes.ok) {
       const errText = await getRes.text().catch(() => '');
       console.error('INCOMPLETE GET FAILED', { paymentId, status: getRes.status, errText });
-      return NextResponse.json(
+      return jsonWithCors(
+        req,
         { error: errText || `Failed to inspect payment (${getRes.status})` },
         { status: getRes.status >= 400 && getRes.status < 600 ? getRes.status : 502 }
       );
@@ -53,7 +61,7 @@ export async function POST(req: Request) {
     });
 
     if (payment?.status?.cancelled || payment?.status?.user_cancelled) {
-      return NextResponse.json({ success: true, status: 'cancelled', fulfilled: false, paymentId });
+      return jsonWithCors(req, { success: true, status: 'cancelled', fulfilled: false, paymentId });
     }
 
     const txid = payment?.transaction?.txid || body?.txid;
@@ -70,7 +78,7 @@ export async function POST(req: Request) {
             headers,
             body: JSON.stringify({}),
             cache: 'no-store',
-            signal: AbortSignal.timeout(8000),
+            signal: AbortSignal.timeout(4000),
           }
         ).catch(() => null);
         console.log('INCOMPLETE APPROVE', { paymentId, status: appRes?.status });
@@ -84,14 +92,15 @@ export async function POST(req: Request) {
             headers,
             body: JSON.stringify({ txid }),
             cache: 'no-store',
-            signal: AbortSignal.timeout(8000),
+            signal: AbortSignal.timeout(6000),
           }
         );
         const compText = await compRes.text().catch(() => '');
         console.log('INCOMPLETE COMPLETE', { paymentId, status: compRes.status, compText });
 
         if (!compRes.ok && !compText.toLowerCase().includes('already')) {
-          return NextResponse.json(
+          return jsonWithCors(
+            req,
             { error: compText || `Complete failed (${compRes.status})` },
             { status: compRes.status >= 400 && compRes.status < 600 ? compRes.status : 502 }
           );
@@ -109,7 +118,7 @@ export async function POST(req: Request) {
         }).catch(() => undefined);
       }
 
-      return NextResponse.json({
+      return jsonWithCors(req, {
         success: true,
         fulfilled: true,
         status: 'completed',
@@ -126,13 +135,13 @@ export async function POST(req: Request) {
         headers,
         body: JSON.stringify({}),
         cache: 'no-store',
-        signal: AbortSignal.timeout(8000),
+        signal: AbortSignal.timeout(6000),
       }
     );
     const cancelText = await cancelRes.text().catch(() => '');
     console.log('INCOMPLETE CANCEL', { paymentId, status: cancelRes.status, cancelText });
 
-    return NextResponse.json({
+    return jsonWithCors(req, {
       success: cancelRes.ok || cancelRes.status === 400 || cancelRes.status === 404,
       fulfilled: false,
       status: 'cancelled',
@@ -140,6 +149,6 @@ export async function POST(req: Request) {
     });
   } catch (e: any) {
     console.error('INCOMPLETE ERROR', e?.message || e);
-    return NextResponse.json({ error: e?.message || 'Incomplete recovery failed' }, { status: 500 });
+    return jsonWithCors(req, { error: e?.message || 'Incomplete recovery failed' }, { status: 500 });
   }
 }

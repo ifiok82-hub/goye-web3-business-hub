@@ -3,6 +3,7 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { BadgeCheck, RefreshCw, ShieldCheck, Terminal, Zap } from 'lucide-react';
 import {
+  API_BASE,
   handleIncompletePayment,
   hasPiSdk,
   initPiSdk,
@@ -39,10 +40,10 @@ export default function AdminPiTools() {
     try {
       const sdkReady = await initPiSdk();
       const [statusRes, approveRes, completeRes, authRes] = await Promise.all([
-        fetch('/api/pi/status?verifyKey=1', { cache: 'no-store', credentials: 'include' }).catch(() => null),
-        fetch('/api/pi/approve', { method: 'GET', cache: 'no-store', credentials: 'include' }).catch(() => null),
-        fetch('/api/pi/complete', { method: 'GET', cache: 'no-store', credentials: 'include' }).catch(() => null),
-        fetch('/api/auth/pi', { method: 'GET', cache: 'no-store', credentials: 'include' }).catch(() => null),
+        fetch(`${API_BASE}/pi/status?verifyKey=1`, { cache: 'no-store', credentials: 'include' }).catch(() => null),
+        fetch(`${API_BASE}/pi/approve`, { method: 'GET', cache: 'no-store', credentials: 'include' }).catch(() => null),
+        fetch(`${API_BASE}/pi/complete`, { method: 'GET', cache: 'no-store', credentials: 'include' }).catch(() => null),
+        fetch(`${API_BASE}/auth/pi`, { method: 'GET', cache: 'no-store', credentials: 'include' }).catch(() => null),
       ]);
 
       const statusData = statusRes?.ok ? await statusRes.json().catch(() => null) : null;
@@ -92,11 +93,11 @@ export default function AdminPiTools() {
       return;
     }
 
-    // STEP 1 — Authenticate with username + payments scope & verify via /api/auth/pi
+    // STEP 1 — Authenticate with username + payments scope & verify via API_BASE/auth/pi
     try {
       appendLog('STEP 1: Calling Pi.authenticate(["username", "payments"])...');
       const auth = await Pi.authenticate(['username', 'payments'], handleIncompletePayment);
-      const authRes = await fetch('/api/auth/pi', {
+      const authRes = await fetch(`${API_BASE}/auth/pi`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -132,7 +133,7 @@ export default function AdminPiTools() {
         },
         {
           onReadyForServerApproval: (paymentId: string) => {
-            const approvePromise = fetch('/api/pi/approve', {
+            const approvePromise = fetch(`${API_BASE}/pi/approve`, {
               method: 'POST',
               credentials: 'include',
               headers: { 'Content-Type': 'application/json' },
@@ -150,7 +151,7 @@ export default function AdminPiTools() {
             return approvePromise;
           },
           onReadyForServerCompletion: (paymentId: string, txid: string) => {
-            const completePromise = fetch('/api/pi/complete', {
+            const completePromise = fetch(`${API_BASE}/pi/complete`, {
               method: 'POST',
               credentials: 'include',
               headers: { 'Content-Type': 'application/json' },
@@ -174,7 +175,7 @@ export default function AdminPiTools() {
           onCancel: (id: string) => {
             appendLog(serverError ? `CANCELLED AFTER SERVER ERROR: ${serverError}` : `PAYMENT CANCELLED: ${id}`);
             setLoading(false);
-            return fetch('/api/pi/cancel', {
+            return fetch(`${API_BASE}/pi/cancel`, {
               method: 'POST',
               credentials: 'include',
               headers: { 'Content-Type': 'application/json' },

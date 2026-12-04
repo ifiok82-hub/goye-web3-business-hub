@@ -1,10 +1,15 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { NextRequest } from 'next/server';
+import { corsOptionsResponse, jsonWithCors } from '@/lib/cors';
 import {
   getPiApiBase,
   getPiApiKeyOrNull,
   getPiApiKeyStatus,
   isPiSandboxServer,
 } from '@/lib/piPlatform';
+
+export async function OPTIONS(req: NextRequest) {
+  return corsOptionsResponse(req);
+}
 
 export async function GET(req: NextRequest) {
   const piApiKeyStatus = getPiApiKeyStatus();
@@ -38,7 +43,8 @@ export async function GET(req: NextRequest) {
     }
   }
 
-  return NextResponse.json(
+  return jsonWithCors(
+    req,
     {
       piApiKeyConfigured: piApiKeyStatus === 'CONFIGURED',
       piApiKeyStatus,
@@ -52,6 +58,7 @@ export async function GET(req: NextRequest) {
         complete: '/api/pi/complete',
         cancel: '/api/pi/cancel',
         incomplete: '/api/pi/incomplete',
+        download: '/api/download',
       },
     },
     { status: 200 }

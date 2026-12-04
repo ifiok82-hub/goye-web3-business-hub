@@ -71,11 +71,23 @@ export default function FooterWithAdminTap({ onNavigate }: FooterWithAdminTapPro
           <a href="/terms.html" className="hover:text-white transition-colors">
             Terms of Service
           </a>
+          <a
+            href="https://wa.me/2348033584736"
+            className="hover:text-[#F5D061] transition-colors"
+          >
+            WhatsApp: +2348033584736
+          </a>
+          <a
+            href="mailto:goyedagosmessenterprise@gmail.com"
+            className="hover:text-[#F5D061] transition-colors"
+          >
+            goyedagosmessenterprise@gmail.com
+          </a>
           <span className="inline-flex items-center gap-1.5 text-slate-500">
             <Lock className="w-3.5 h-3.5 text-[#D4AF37]" />
             <span>Non-Custodial Commercial Registry</span>
           </span>
-          <span className="text-slate-500 font-mono">Build GOYE-ALLOW-FIX-PINET</span>
+          <span className="text-slate-500 font-mono">Build GOYE-PINET-LINKED</span>
         </div>
       </div>
     </footer>

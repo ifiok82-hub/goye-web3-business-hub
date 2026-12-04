@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useState, useEffect } from 'react';
-import { Lock, CheckCircle2, Receipt, AlertCircle } from 'lucide-react';
+import { Lock, CheckCircle2, Receipt, AlertCircle, Download } from 'lucide-react';
 import { ProductData } from '../lib/products';
-import { handleIncompletePayment, initPiSdk } from '../lib/piClient';
+import { API_BASE, handleIncompletePayment, initPiSdk } from '../lib/piClient';
 
 interface PaymentReceipt {
   receiptId: string;
@@ -26,6 +26,7 @@ export default function ProductCardWithImage({
 }) {
   const [purchased, setPurchased] = useState(serverUnlocked);
   const [loading, setLoading] = useState(false);
+  const [downloading, setDownloading] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<PaymentReceipt | null>(null);
@@ -71,7 +72,7 @@ export default function ProductCardWithImage({
         throw new Error('Pi authentication did not return a valid access token.');
       }
 
-      const authRes = await fetch('/api/auth/pi', {
+      const authRes = await fetch(`${API_BASE}/auth/pi`, {
         method: 'POST',
         credentials: 'include',
         headers: { 'Content-Type': 'application/json' },
@@ -115,7 +116,7 @@ export default function ProductCardWithImage({
       return;
     }
 
-    // STEP 2 — Create Pi payment and await verified server approval + completion
+    // STEP 2 — Create Pi payment and return fetch Promises for server approval + completion
     let serverError: string | null = null;
     try {
       setStatusMsg('Opening Pi Wallet...');
@@ -128,7 +129,7 @@ export default function ProductCardWithImage({
         },
         {
           onReadyForServerApproval: (paymentId: string) => {
-            const approvePromise = fetch('/api/pi/approve', {
+            const approvePromise = fetch(`${API_BASE}/pi/approve`, {
               method: 'POST',
               credentials: 'include',
               headers: { 'Content-Type': 'application/json' },
@@ -164,7 +165,7 @@ export default function ProductCardWithImage({
             return approvePromise;
           },
           onReadyForServerCompletion: (paymentId: string, txid: string) => {
-            const completePromise = fetch('/api/pi/complete', {
+            const completePromise = fetch(`${API_BASE}/pi/complete`, {
               method: 'POST',
               credentials: 'include',
               headers: { 'Content-Type': 'application/json' },
@@ -191,7 +192,7 @@ export default function ProductCardWithImage({
                   throw new Error(errDetail);
                 }
 
-                const confirmedReceipt: PaymentReceipt | null =
+                const confirmedReceipt: PaymentReceipt =
                   data?.receipt && data.receipt.status === 'PAID'
                     ? data.receipt
                     : {
@@ -213,12 +214,10 @@ export default function ProductCardWithImage({
                     arr.push(targetProduct.id);
                     window.localStorage.setItem('purchased_products', JSON.stringify(arr));
                   }
-                  if (confirmedReceipt) {
-                    window.localStorage.setItem(
-                      `goye_receipt_${targetProduct.id}`,
-                      JSON.stringify(confirmedReceipt)
-                    );
-                  }
+                  window.localStorage.setItem(
+                    `goye_receipt_${targetProduct.id}`,
+                    JSON.stringify(confirmedReceipt)
+                  );
                 } catch {
                   // Ignore restricted storage
                 }
@@ -253,7 +252,7 @@ export default function ProductCardWithImage({
             setLoading(false);
             setStatusMsg(null);
             setErrorMsg(serverError || 'Payment cancelled. No funds were moved.');
-            return fetch('/api/pi/cancel', {
+            return fetch(`${API_BASE}/pi/cancel`, {
               method: 'POST',
               credentials: 'include',
               headers: { 'Content-Type': 'application/json' },
@@ -301,6 +300,53 @@ export default function ProductCardWithImage({
       setLoading(false);
       setStatusMsg(null);
       setErrorMsg(serverError || msg);
+    }
+  }
+
+  async function handleDownloadPdf() {
+    if (downloading) return;
+    if (!receipt?.paymentId || !receipt?.txid) {
+      setErrorMsg('Verified Pi payment receipt is required to download this PDF.');
+      return;
+    }
+
+    setDownloading(true);
+    setErrorMsg(null);
+    try {
+      const res = await fetch(`${API_BASE}/download`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          paymentId: receipt.paymentId,
+          txid: receipt.txid,
+          productId: product.id,
+        }),
+      });
+
+      if (!res.ok) {
+        const errData = await res.json().catch(() => ({}));
+        throw new Error(
+          typeof errData?.error === 'string' && errData.error
+            ? errData.error
+            : `Download rejected (HTTP ${res.status})`
+        );
+      }
+
+      const blob = await res.blob();
+      const blobUrl = window.URL.createObjectURL(blob);
+      const anchor = document.createElement('a');
+      anchor.href = blobUrl;
+      anchor.download = `goye-product-${product.id}.pdf`;
+      document.body.appendChild(anchor);
+      anchor.click();
+      anchor.remove();
+      window.URL.revokeObjectURL(blobUrl);
+    } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to download module PDF.';
+      setErrorMsg(msg);
+    } finally {
+      setDownloading(false);
     }
   }
 
@@ -370,7 +416,7 @@ export default function ProductCardWithImage({
           </button>
 
           {showContent ? (
-            <div className="p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/30 text-xs text-emerald-100 space-y-1">
+            <div className="p-3 rounded-xl bg-emerald-950/35 border border-emerald-500/30 text-xs text-emerald-100 space-y-2.5">
               <div className="font-semibold text-emerald-300">
                 Access Granted: {product.name}
               </div>
@@ -378,7 +424,7 @@ export default function ProductCardWithImage({
                 Memo: <span className="font-mono">{product.memo}</span>
               </div>
               {receipt ? (
-                <div className="pt-1 border-t border-emerald-500/20 text-[11px] font-mono text-emerald-200 space-y-0.5 break-all">
+                <div className="pt-1.5 border-t border-emerald-500/20 text-[11px] font-mono text-emerald-200 space-y-0.5 break-all">
                   <div className="inline-flex items-center gap-1 text-emerald-300">
                     <Receipt className="w-3 h-3" />
                     <span>
@@ -387,6 +433,18 @@ export default function ProductCardWithImage({
                   </div>
                   <div>TXID: {receipt.txid}</div>
                 </div>
+              ) : null}
+              <button
+                type="button"
+                onClick={handleDownloadPdf}
+                disabled={downloading}
+                className="w-full bg-[#D4AF37] hover:bg-[#e5c14b] disabled:opacity-50 text-[#0A1128] py-2.5 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
+              >
+                <Download className="w-3.5 h-3.5" />
+                <span>{downloading ? 'Verifying & Downloading...' : 'Download Module PDF'}</span>
+              </button>
+              {errorMsg ? (
+                <p className="text-[11px] text-red-300 break-words">{errorMsg}</p>
               ) : null}
             </div>
           ) : statusMsg ? (

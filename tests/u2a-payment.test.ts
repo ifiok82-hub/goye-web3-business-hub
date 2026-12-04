@@ -31,7 +31,7 @@ test('U2A workflow: rejects missing PI_API_KEY / PI_NETWORK_API_KEY', async () =
 
 test('U2A workflow: fast single-hop approve, strict complete verification, stateless serverless orderId, cancel, and incomplete recovery', async () => {
   await cleanStore();
-  process.env.PI_API_KEY = 'test_placeholder_env_value';
+  process.env.PI_API_KEY = 'test_unit_api_key';
 
   const product = getProductById(3);
   assert.ok(product);

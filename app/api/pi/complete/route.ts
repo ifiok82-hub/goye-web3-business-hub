@@ -1,13 +1,23 @@
-import { NextResponse } from 'next/server';
+import { corsOptionsResponse, jsonWithCors } from '@/lib/cors';
 import { getPiApiBase, getPiApiKeyOrNull, isPiSandboxServer } from '@/lib/piPlatform';
 import { markPaymentCompletedAndFulfill } from '@/lib/piPaymentsStore';
 import { getProductById } from '@/lib/products';
 
-export async function GET() {
-  return NextResponse.json({ route: '/api/pi/complete', available: true }, { status: 200 });
+export async function OPTIONS(req: Request) {
+  return corsOptionsResponse(req);
+}
+
+export async function GET(req: Request) {
+  return jsonWithCors(
+    req,
+    { route: '/api/pi/complete', available: true },
+    { status: 200 }
+  );
 }
 
 export async function POST(req: Request) {
+  const origin = req.headers.get('origin') || 'direct';
+
   try {
     const body = await req.json().catch(() => ({}));
     const rawId = body?.paymentId || body?.payment_id;
@@ -15,10 +25,10 @@ export async function POST(req: Request) {
     const txid = typeof body?.txid === 'string' ? body.txid.trim() : '';
 
     if (!paymentId) {
-      return NextResponse.json({ error: 'no paymentId' }, { status: 400 });
+      return jsonWithCors(req, { error: 'no paymentId' }, { status: 400 });
     }
     if (!txid) {
-      return NextResponse.json({ error: 'no txid' }, { status: 400 });
+      return jsonWithCors(req, { error: 'no txid' }, { status: 400 });
     }
 
     const apiKey = getPiApiKeyOrNull();
@@ -27,14 +37,16 @@ export async function POST(req: Request) {
     console.log('COMPLETE START', {
       paymentId,
       txid,
+      origin,
       completeUrl,
       keyConfigured: Boolean(apiKey),
     });
 
     if (!apiKey) {
-      console.error('COMPLETE: PI_API_KEY MISSING ON SERVER');
-      return NextResponse.json(
-        { error: 'PI_API_KEY is NOT CONFIGURED on server' },
+      console.error('PI_API_KEY MISSING IN VERCEL');
+      return jsonWithCors(
+        req,
+        { error: 'PI_API_KEY MISSING IN VERCEL' },
         { status: 500 }
       );
     }
@@ -47,11 +59,11 @@ export async function POST(req: Request) {
       },
       body: JSON.stringify({ txid }),
       cache: 'no-store',
-      signal: AbortSignal.timeout(8000),
+      signal: AbortSignal.timeout(7500),
     });
 
     const data = await res.text();
-    console.log('COMPLETE RESULT', { paymentId, status: res.status, body: data });
+    console.log('COMPLETE RESULT', { paymentId, origin, status: res.status, body: data });
 
     let parsed: any = {};
     try {
@@ -69,11 +81,12 @@ export async function POST(req: Request) {
             method: 'GET',
             headers: { Authorization: `Key ${apiKey}` },
             cache: 'no-store',
-            signal: AbortSignal.timeout(8000),
+            signal: AbortSignal.timeout(6000),
           }
         ).catch(() => null);
         if (!getRes?.ok) {
-          return NextResponse.json(
+          return jsonWithCors(
+            req,
             {
               error: parsed?.message || parsed?.error || data || `Complete failed (${res.status})`,
               piStatus: res.status,
@@ -83,7 +96,8 @@ export async function POST(req: Request) {
         }
         parsed = await getRes.json().catch(() => ({}));
         if (!parsed?.status?.developer_completed) {
-          return NextResponse.json(
+          return jsonWithCors(
+            req,
             { error: 'Pi Platform has not confirmed payment completion.' },
             { status: 409 }
           );
@@ -91,7 +105,8 @@ export async function POST(req: Request) {
       } else {
         const errorMessage =
           parsed?.message || parsed?.error || data || `Complete failed (${res.status})`;
-        return NextResponse.json(
+        return jsonWithCors(
+          req,
           { error: errorMessage, piStatus: res.status, details: parsed || data },
           { status: res.status >= 400 && res.status < 600 ? res.status : 502 }
         );
@@ -104,7 +119,8 @@ export async function POST(req: Request) {
         : txid;
 
     if (parsed?.transaction?.txid && parsed.transaction.txid !== txid) {
-      return NextResponse.json(
+      return jsonWithCors(
+        req,
         { error: 'txid mismatches verified Pi Platform payment transaction.' },
         { status: 400 }
       );
@@ -116,7 +132,8 @@ export async function POST(req: Request) {
     const product = productId && !Number.isNaN(productId) ? getProductById(productId) : undefined;
     const amount = Number(parsed?.amount ?? product?.price ?? 0);
     if (product && typeof parsed?.amount === 'number' && Number(parsed.amount) < product.price) {
-      return NextResponse.json(
+      return jsonWithCors(
+        req,
         { error: `Payment amount mismatch: expected ${product.price} Pi, got ${parsed.amount} Pi.` },
         { status: 400 }
       );
@@ -147,7 +164,7 @@ export async function POST(req: Request) {
       paidAt,
     };
 
-    return NextResponse.json({
+    return jsonWithCors(req, {
       success: true,
       completed: true,
       fulfilled: true,
@@ -159,6 +176,6 @@ export async function POST(req: Request) {
     });
   } catch (e: any) {
     console.log('COMPLETE ERROR', e?.message);
-    return NextResponse.json({ error: e?.message || 'Complete error' }, { status: 500 });
+    return jsonWithCors(req, { error: e?.message || 'Complete error' }, { status: 500 });
   }
 }

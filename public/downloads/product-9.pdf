@@ -1,0 +1,216 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 6 0 R >> >> /Contents 7 0 R >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 6 0 R >> >> /Contents 8 0 R >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 6 0 R >> >> /Contents 9 0 R >>
+endobj
+6 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+7 0 obj
+<< /Length 1745 >>
+stream
+BT
+/F1 18 Tf
+54 745 Td
+(GOYE Web3 Business Hub - Module #9: Trade Assurance Protocol) Tj
+/F1 11 Tf
+0 -26 Td
+(Product Reference: GOYE #9 Trade Assure | Settlement Tier: 3 Pi \(Testnet Enabled\)) Tj
+0 -17 Td
+(Official Domain: https://goye-web3-business-hub.vercel.app) Tj
+0 -17 Td
+(--------------------------------------------------------------------------------) Tj
+0 -17 Td
+(PAGE 1 OF 3: EXECUTIVE ARCHITECTURE & MODULE SPECIFICATION) Tj
+0 -17 Td
+() Tj
+0 -17 Td
+(Overview: Structured dispute resolution and bonded transaction milestone protection.) Tj
+0 -17 Td
+() Tj
+0 -17 Td
+(1. Non-Custodial Infrastructure Design:) Tj
+0 -17 Td
+(- Built on verifiable event logs and SHA-256 commercial audit receipts.) Tj
+0 -17 Td
+(- Zero custodial key handling: GOYE never touches Pioneer wallet passphrases.) Tj
+0 -17 Td
+(- Verified settlement through Pi Platform U2A two-phase approve & complete.) Tj
+0 -17 Td
+() Tj
+0 -17 Td
+(2. Core Capabilities Included in This Module:) Tj
+0 -17 Td
+(- Structured commercial onboarding payload and schema definitions.) Tj
+0 -17 Td
+(- End-to-end JSON receipt formatting with immutable transaction linkage.) Tj
+0 -17 Td
+(- Production CORS & PiNet cross-domain API compatibility specifications.) Tj
+0 -17 Td
+(- Direct enterprise integration workflow for Web2 and Pi Browser clients.) Tj
+0 -17 Td
+() Tj
+0 -17 Td
+(3. Target Deployment Milestones:) Tj
+0 -17 Td
+(- Phase A: Merchant identity provisioning and public profile activation.) Tj
+0 -17 Td
+(- Phase B: Automated client intake and structured deliverable ledgering.) Tj
+0 -17 Td
+(- Phase C: Verifiable cryptographic completion and partner audit export.) Tj
+0 -17 Td
+() Tj
+0 -17 Td
+(Support Desk: goyedagosmessenterprise@gmail.com | WhatsApp: +2348033584736) Tj
+0 -17 Td
+ET
+endstream
+endobj
+8 0 obj
+<< /Length 1741 >>
+stream
+BT
+/F1 18 Tf
+54 745 Td
+(GOYE Module #9: Implementation & Operations Playbook) Tj
+/F1 11 Tf
+0 -26 Td
+(Module: Trade Assurance Protocol \(GOYE #9 Trade Assure\)) Tj
+0 -17 Td
+(--------------------------------------------------------------------------------) Tj
+0 -17 Td
+(PAGE 2 OF 3: STEP-BY-STEP DEPLOYMENT & VERIFICATION CHECKLIST) Tj
+0 -17 Td
+() Tj
+0 -17 Td
+(Step 1 - Environment & Identity Configuration:) Tj
+0 -17 Td
+(- Register corporate entity metadata in the GOYE Commercial Registry.) Tj
+0 -17 Td
+(- Confirm domain validation and CORS headers for both Vercel and PiNet hosts.) Tj
+0 -17 Td
+(- Bind authorized Pioneer UID to entitlement records upon settlement.) Tj
+0 -17 Td
+() Tj
+0 -17 Td
+(Step 2 - Operational Workflow Execution:) Tj
+0 -17 Td
+(- Define service deliverables, pricing schedule, and settlement milestones.) Tj
+0 -17 Td
+(- Configure automated intake hooks for WhatsApp \(+2348033584736\) handoff.) Tj
+0 -17 Td
+(- Enable verifiable cryptographic timestamps on all outbound invoices and proofs.) Tj
+0 -17 Td
+() Tj
+0 -17 Td
+(Step 3 - Payment Verification & Anti-Tamper Controls:) Tj
+0 -17 Td
+(- Validate amount >= product catalog price before granting digital fulfillment.) Tj
+0 -17 Td
+(- Match blockchain txid from Pi Platform payment inspection against submission.) Tj
+0 -17 Td
+(- Store completed receipt reference \(RCP-*\) and paymentId for partner audit.) Tj
+0 -17 Td
+() Tj
+0 -17 Td
+(Step 4 - Quality Assurance & Partner Transparency:) Tj
+0 -17 Td
+(- Test live flow inside Pi Browser across both vercel.app and pinet.com.) Tj
+0 -17 Td
+(- Confirm /api/pi/approve responds in < 4 seconds with valid PI_API_KEY.) Tj
+0 -17 Td
+(- Archive generated receipt and deliverable documentation for enterprise records.) Tj
+0 -17 Td
+ET
+endstream
+endobj
+9 0 obj
+<< /Length 1721 >>
+stream
+BT
+/F1 18 Tf
+54 745 Td
+(GOYE Module #9: Governance, SLA & Commercial Licensing) Tj
+/F1 11 Tf
+0 -26 Td
+(Module: Trade Assurance Protocol \(GOYE #9 Trade Assure\)) Tj
+0 -17 Td
+(--------------------------------------------------------------------------------) Tj
+0 -17 Td
+(PAGE 3 OF 3: COMPLIANCE, SUPPORT CHANNELS & VERIFICATION RECORD) Tj
+0 -17 Td
+() Tj
+0 -17 Td
+(1. Licensing & Usage Terms:) Tj
+0 -17 Td
+(- This module is licensed to the unlocking Pioneer / Enterprise account upon) Tj
+0 -17 Td
+(  confirmed completion of the corresponding Pi Network payment transaction.) Tj
+0 -17 Td
+(- Digital deliverables are non-transferable commercial infrastructure kits.) Tj
+0 -17 Td
+() Tj
+0 -17 Td
+(2. Security & Non-Custodial Guarantees:) Tj
+0 -17 Td
+(- GOYE does not store seed phrases, private keys, or custodial fiat balances.) Tj
+0 -17 Td
+(- All transactions settle directly between Pioneer Wallet and Pi Blockchain.) Tj
+0 -17 Td
+(- Server-side API credentials remain strictly isolated in backend env vars.) Tj
+0 -17 Td
+() Tj
+0 -17 Td
+(3. Official Verified Support & Enterprise Concierge:) Tj
+0 -17 Td
+(- Enterprise Email: goyedagosmessenterprise@gmail.com) Tj
+0 -17 Td
+(- Direct WhatsApp: +2348033584736 \(https://wa.me/2348033584736\)) Tj
+0 -17 Td
+(- Production Hub: https://goye-web3-business-hub.vercel.app) Tj
+0 -17 Td
+(- PiNet App Link: https://goyewebbusinessh3792.pinet.com) Tj
+0 -17 Td
+() Tj
+0 -17 Td
+(4. Audit Verification Notice:) Tj
+0 -17 Td
+(- Retain your Payment ID and blockchain TXID issued upon unlock to request) Tj
+0 -17 Td
+(  live onboarding assistance or enterprise customization from GOYE.) Tj
+0 -17 Td
+() Tj
+0 -17 Td
+(\(c\) 2026 GOYE Web3 Business Hub - Official Commercial Deliverable) Tj
+0 -17 Td
+ET
+endstream
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000253 00000 n 
+0000000379 00000 n 
+0000000505 00000 n 
+0000000575 00000 n 
+0000002372 00000 n 
+0000004165 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+5938
+%%EOF

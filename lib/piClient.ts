@@ -1,3 +1,5 @@
+export const API_BASE = 'https://goye-web3-business-hub.vercel.app/api';
+
 declare global {
   interface Window {
     Pi?: any;
@@ -14,6 +16,15 @@ export function hasPiSdk(): boolean {
 
 export function isPiSandboxClient(): boolean {
   return process.env.NEXT_PUBLIC_PI_SANDBOX !== 'false';
+}
+
+export function isAppStudioOrigin(): boolean {
+  if (typeof window === 'undefined') return false;
+  const ref = typeof document !== 'undefined' ? document.referrer || '' : '';
+  const host = window.location.hostname || '';
+  return /app-studio\.minepi\.com|appstudio\.minepi\.com|piappengine\.com/i.test(
+    `${host} ${ref}`
+  );
 }
 
 export function loadPiSdk(): Promise<boolean> {
@@ -40,7 +51,7 @@ export function loadPiSdk(): Promise<boolean> {
       }
 
       const script = document.createElement('script');
-      script.src = 'https://sdk.minepi.com/pi-sdk.js?v=GOYE-ALLOW-FIX';
+      script.src = 'https://sdk.minepi.com/pi-sdk.js?v=GOYE-PINET-LINKED';
       script.async = true;
       script.onload = () => resolve(Boolean(window.Pi));
       script.onerror = () => resolve(false);
@@ -103,7 +114,7 @@ export async function handleIncompletePayment(
   console.log('[Pi] Incomplete payment found:', paymentId);
 
   try {
-    const res = await fetch('/api/pi/incomplete', {
+    const res = await fetch(`${API_BASE}/pi/incomplete`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
