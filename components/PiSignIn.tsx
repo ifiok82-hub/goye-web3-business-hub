@@ -5,7 +5,6 @@ import { CheckCircle2, LogOut, AlertCircle } from 'lucide-react';
 import {
   API_BASE,
   handleIncompletePayment,
-  hasPiSdk,
   initPiSdk,
   isAppStudioOrigin,
 } from '../lib/piClient';
@@ -22,7 +21,7 @@ function isPiEnvironment(): boolean {
   const host = window.location.hostname || '';
   const inIframe = window.self !== window.top;
   return (
-    Boolean(window.Pi) ||
+    Boolean((window as any).Pi) ||
     host.includes('pinet.com') ||
     /PiBrowser/i.test(ua) ||
     (inIframe && /minepi|pinet|piappengine|socialchain/i.test(ref))
@@ -69,16 +68,19 @@ export default function PiSignIn() {
     setErrorMsg('');
 
     try {
-      const ready = await initPiSdk();
-      setSdkReady(ready && hasPiSdk());
-      if (!ready || typeof window === 'undefined' || !window.Pi) {
+      let Pi: any;
+      try {
+        Pi = await initPiSdk();
+        setSdkReady(true);
+      } catch {
+        setSdkReady(false);
         if (!isAuto) {
-          setErrorMsg('Pi Browser / Pi SDK required for Pi sign-in and payments.');
+          setErrorMsg('Pi SDK not initialized. Close Pi Browser and reopen pinet link.');
         }
         return;
       }
 
-      const auth = await window.Pi.authenticate(
+      const auth = await Pi.authenticate(
         ['username', 'payments'],
         handleIncompletePayment
       );
@@ -170,23 +172,30 @@ export default function PiSignIn() {
 
     syncServerSession();
 
-    initPiSdk().then((loaded) => {
-      if (!mounted) return;
-      const available = loaded && hasPiSdk();
-      setSdkReady(available);
+    initPiSdk()
+      .then(() => {
+        if (!mounted) return;
+        setSdkReady(true);
 
-      if (available && isPiEnvironment() && !autoAttemptedRef.current) {
-        autoAttemptedRef.current = true;
-        fetch(`${API_BASE}/auth/pi`, { cache: 'no-store', credentials: 'include' })
-          .then((r) => (r.ok ? r.json() : null))
-          .then((data) => {
-            if (mounted && !data?.authenticated) {
-              runSignIn(true);
-            }
-          })
-          .catch(() => undefined);
-      }
-    });
+        if (isPiEnvironment() && !autoAttemptedRef.current) {
+          autoAttemptedRef.current = true;
+          fetch(`${API_BASE}/auth/pi`, { cache: 'no-store', credentials: 'include' })
+            .then((r) => (r.ok ? r.json() : null))
+            .then((data) => {
+              if (mounted && !data?.authenticated) {
+                runSignIn(true);
+              }
+            })
+            .catch(() => undefined);
+        }
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setSdkReady(false);
+        if (isPiEnvironment()) {
+          setErrorMsg('Pi SDK not initialized. Close Pi Browser and reopen pinet link.');
+        }
+      });
 
     const onAuthUpdated = (event: Event) => {
       const custom = event as CustomEvent<VerifiedPiUser | null>;
@@ -243,7 +252,7 @@ export default function PiSignIn() {
         </span>
       ) : sdkReady === false ? (
         <span className="text-[11px] text-amber-300/90 mt-1 text-right">
-          Pi Browser / Pi SDK required for Pi features
+          Pi SDK not initialized. Close Pi Browser and reopen pinet link.
         </span>
       ) : null}
     </div>

@@ -38,7 +38,13 @@ export default function AdminPiTools() {
   const runDiagnostics = useCallback(async () => {
     setDiagLoading(true);
     try {
-      const sdkReady = await initPiSdk();
+      let sdkReady = false;
+      try {
+        await initPiSdk();
+        sdkReady = true;
+      } catch {
+        sdkReady = false;
+      }
       const [statusRes, approveRes, completeRes, authRes] = await Promise.all([
         fetch(`${API_BASE}/pi/status?verifyKey=1`, { cache: 'no-store', credentials: 'include' }).catch(() => null),
         fetch(`${API_BASE}/pi/approve`, { method: 'GET', cache: 'no-store', credentials: 'include' }).catch(() => null),
@@ -85,10 +91,11 @@ export default function AdminPiTools() {
     setLoading(true);
     setLogs([]);
 
-    const ready = await initPiSdk();
-    const Pi = typeof window !== 'undefined' ? window.Pi : null;
-    if (!ready || !Pi) {
-      appendLog('ERROR: window.Pi unavailable. Open /admin inside Pi Browser.');
+    let Pi: any;
+    try {
+      Pi = await initPiSdk();
+    } catch {
+      appendLog('ERROR: Pi SDK not initialized. Close Pi Browser and reopen pinet link.');
       setLoading(false);
       return;
     }

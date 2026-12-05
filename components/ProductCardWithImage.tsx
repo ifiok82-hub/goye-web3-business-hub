@@ -54,12 +54,13 @@ export default function ProductCardWithImage({
     setErrorMsg(null);
     setStatusMsg('Initializing Pi SDK...');
 
-    const ready = await initPiSdk();
-    const Pi = typeof window !== 'undefined' ? window.Pi : null;
-    if (!ready || !Pi) {
+    let Pi: any;
+    try {
+      Pi = await initPiSdk();
+    } catch {
       setLoading(false);
       setStatusMsg(null);
-      setErrorMsg('Pi Browser / Pi SDK is required for Pi payments.');
+      setErrorMsg('Pi SDK not initialized. Close Pi Browser and reopen pinet link.');
       return;
     }
 

@@ -6,12 +6,8 @@ declare global {
   }
 }
 
-let sdkLoadPromise: Promise<boolean> | null = null;
-let sdkInitialized = false;
-let initPromise: Promise<boolean> | null = null;
-
 export function hasPiSdk(): boolean {
-  return typeof window !== 'undefined' && Boolean(window.Pi);
+  return typeof window !== 'undefined' && Boolean((window as any).Pi);
 }
 
 export function isPiSandboxClient(): boolean {
@@ -27,72 +23,38 @@ export function isAppStudioOrigin(): boolean {
   );
 }
 
-export function loadPiSdk(): Promise<boolean> {
-  if (typeof window === 'undefined' || typeof document === 'undefined') {
-    return Promise.resolve(false);
-  }
-  if (window.Pi) return Promise.resolve(true);
-  if (sdkLoadPromise) return sdkLoadPromise;
+let piInitPromise: Promise<any> | null = null;
 
-  sdkLoadPromise = new Promise<boolean>((resolve) => {
+export async function initPiSdk(): Promise<any> {
+  if (typeof window === 'undefined') {
+    throw new Error('Pi SDK not loaded. Open in Pi Browser.');
+  }
+  if (piInitPromise) return piInitPromise;
+
+  piInitPromise = (async () => {
     try {
-      const existing = document.querySelector(
-        'script[src^="https://sdk.minepi.com/pi-sdk.js"]'
-      );
-      if (existing) {
-        if (window.Pi) {
-          resolve(true);
-          return;
-        }
-        existing.addEventListener('load', () => resolve(Boolean(window.Pi)), { once: true });
-        existing.addEventListener('error', () => resolve(false), { once: true });
-        setTimeout(() => resolve(Boolean(window.Pi)), 3500);
-        return;
+      // Wait up to 10s for window.Pi to appear (pinet loads slower)
+      for (let i = 0; i < 50; i++) {
+        if ((window as any).Pi) break;
+        await new Promise((r) => setTimeout(r, 200));
       }
-
-      const script = document.createElement('script');
-      script.src = 'https://sdk.minepi.com/pi-sdk.js?v=GOYE-PINET-LINKED';
-      script.async = true;
-      script.onload = () => resolve(Boolean(window.Pi));
-      script.onerror = () => resolve(false);
-      document.head.appendChild(script);
-    } catch {
-      resolve(false);
-    }
-  });
-
-  return sdkLoadPromise;
-}
-
-export async function initPiSdk(): Promise<boolean> {
-  if (sdkInitialized && hasPiSdk()) {
-    return true;
-  }
-  if (initPromise) return initPromise;
-
-  initPromise = (async () => {
-    const loaded = await loadPiSdk();
-    if (!loaded || typeof window === 'undefined' || !window.Pi) {
-      return false;
-    }
-
-    if (!sdkInitialized) {
-      const sandbox = isPiSandboxClient();
+      const Pi = (window as any).Pi;
+      if (!Pi) {
+        console.log('PI SDK MISSING');
+        throw new Error('Pi SDK not loaded. Open in Pi Browser.');
+      }
       console.log('PI INIT ON', window.location.hostname);
-      await Promise.resolve(window.Pi.init({ version: '2.0', sandbox }));
-      sdkInitialized = true;
+      // MUST init on BOTH vercel.app AND pinet.com — DO NOT block pinet hostname
+      Pi.init({ version: '2.0', sandbox: true });
+      console.log('PI INIT DONE', window.location.hostname);
+      return Pi;
+    } catch (err) {
+      piInitPromise = null;
+      throw err;
     }
-
-    return true;
   })();
 
-  try {
-    return await initPromise;
-  } finally {
-    if (!sdkInitialized) {
-      initPromise = null;
-    }
-  }
+  return piInitPromise;
 }
 
 export interface IncompleteRecoveryResult {
