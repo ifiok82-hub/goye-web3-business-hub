@@ -23,6 +23,8 @@ export interface ProductData {
   memo: string;
   image: string;
   iconName: ProductIconName;
+  downloadFile: string;
+  downloadName: string;
 }
 
 export const FLAGSHIP_PRODUCTS: ProductData[] = [
@@ -34,6 +36,8 @@ export const FLAGSHIP_PRODUCTS: ProductData[] = [
     memo: 'GOYE #1 Business ID',
     image: '/products/product-1.jpg',
     iconName: 'fingerprint',
+    downloadFile: 'goye-01-business-id.pdf',
+    downloadName: 'GOYE-01-Business-ID-Registration.pdf',
   },
   {
     id: 2,
@@ -43,6 +47,8 @@ export const FLAGSHIP_PRODUCTS: ProductData[] = [
     memo: 'GOYE #2 AI Assistant',
     image: '/products/product-2.jpg',
     iconName: 'bot',
+    downloadFile: 'goye-02-ai-assistant-setup.pdf',
+    downloadName: 'GOYE-02-AI-Assistant-Setup.pdf',
   },
   {
     id: 3,
@@ -52,6 +58,8 @@ export const FLAGSHIP_PRODUCTS: ProductData[] = [
     memo: 'GOYE #3 Marketplace',
     image: '/products/product-3.jpg',
     iconName: 'store',
+    downloadFile: 'goye-03-marketplace-listing.pdf',
+    downloadName: 'GOYE-03-Marketplace-Listing.pdf',
   },
   {
     id: 4,
@@ -61,6 +69,8 @@ export const FLAGSHIP_PRODUCTS: ProductData[] = [
     memo: 'GOYE #4 Supply Chain',
     image: '/products/product-4.jpg',
     iconName: 'package',
+    downloadFile: 'goye-04-supply-chain-tracking.pdf',
+    downloadName: 'GOYE-04-Supply-Chain-Tracking.pdf',
   },
   {
     id: 5,
@@ -70,6 +80,8 @@ export const FLAGSHIP_PRODUCTS: ProductData[] = [
     memo: 'GOYE #5 Academy Cert',
     image: '/products/product-5.jpg',
     iconName: 'graduation',
+    downloadFile: 'goye-05-academy-certification.pdf',
+    downloadName: 'GOYE-05-Academy-Certification.pdf',
   },
   {
     id: 6,
@@ -79,6 +91,8 @@ export const FLAGSHIP_PRODUCTS: ProductData[] = [
     memo: 'GOYE #6 Compliance Kit',
     image: '/products/product-6.jpg',
     iconName: 'compliance',
+    downloadFile: 'goye-06-enterprise-compliance-kit.pdf',
+    downloadName: 'GOYE-06-Enterprise-Compliance-Kit.pdf',
   },
   {
     id: 7,
@@ -88,6 +102,8 @@ export const FLAGSHIP_PRODUCTS: ProductData[] = [
     memo: 'GOYE #7 Escrow Contract',
     image: '/products/product-7.jpg',
     iconName: 'handshake',
+    downloadFile: 'goye-07-escrow-contracts.pdf',
+    downloadName: 'GOYE-07-Escrow-Contracts.pdf',
   },
   {
     id: 8,
@@ -97,6 +113,8 @@ export const FLAGSHIP_PRODUCTS: ProductData[] = [
     memo: 'GOYE #8 Invoicing',
     image: '/products/product-8.jpg',
     iconName: 'receipt',
+    downloadFile: 'goye-08-invoicing-settlement.pdf',
+    downloadName: 'GOYE-08-Invoicing-Settlement.pdf',
   },
   {
     id: 9,
@@ -106,6 +124,8 @@ export const FLAGSHIP_PRODUCTS: ProductData[] = [
     memo: 'GOYE #9 Trade Assure',
     image: '/products/product-9.jpg',
     iconName: 'scale',
+    downloadFile: 'goye-09-trade-assurance-protocol.pdf',
+    downloadName: 'GOYE-09-Trade-Assurance-Protocol.pdf',
   },
   {
     id: 10,
@@ -115,6 +135,8 @@ export const FLAGSHIP_PRODUCTS: ProductData[] = [
     memo: 'GOYE #10 Corp Profile',
     image: '/products/product-10.jpg',
     iconName: 'building',
+    downloadFile: 'goye-10-corporate-business-profile.pdf',
+    downloadName: 'GOYE-10-Corporate-Business-Profile.pdf',
   },
   {
     id: 11,
@@ -124,6 +146,8 @@ export const FLAGSHIP_PRODUCTS: ProductData[] = [
     memo: 'GOYE #11 Website Dev',
     image: '/products/product-11.jpg',
     iconName: 'globe',
+    downloadFile: 'goye-11-website-development.pdf',
+    downloadName: 'GOYE-11-Website-Development.pdf',
   },
   {
     id: 12,
@@ -133,6 +157,8 @@ export const FLAGSHIP_PRODUCTS: ProductData[] = [
     memo: 'GOYE #12 E-Commerce',
     image: '/products/product-12.jpg',
     iconName: 'shopping',
+    downloadFile: 'goye-12-ecommerce-systems.pdf',
+    downloadName: 'GOYE-12-E-Commerce-Systems.pdf',
   },
   {
     id: 13,
@@ -142,6 +168,8 @@ export const FLAGSHIP_PRODUCTS: ProductData[] = [
     memo: 'GOYE #13 AI Automation',
     image: '/products/product-13.jpg',
     iconName: 'cpu',
+    downloadFile: 'goye-13-ai-business-automation.pdf',
+    downloadName: 'GOYE-13-AI-Business-Automation.pdf',
   },
   {
     id: 14,
@@ -151,6 +179,8 @@ export const FLAGSHIP_PRODUCTS: ProductData[] = [
     memo: 'GOYE #14 Crypto ID',
     image: '/products/product-14.jpg',
     iconName: 'key',
+    downloadFile: 'goye-14-cryptographic-business-id.pdf',
+    downloadName: 'GOYE-14-Cryptographic-Business-ID.pdf',
   },
   {
     id: 15,
@@ -160,6 +190,8 @@ export const FLAGSHIP_PRODUCTS: ProductData[] = [
     memo: 'GOYE #15 Web Eng',
     image: '/products/product-15.jpg',
     iconName: 'code',
+    downloadFile: 'goye-15-production-web-engineering.pdf',
+    downloadName: 'GOYE-15-Production-Web-Engineering.pdf',
   },
 ];
 

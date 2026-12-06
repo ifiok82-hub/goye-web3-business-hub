@@ -6,16 +6,6 @@ const nextConfig = {
   env: {
     NEXT_PUBLIC_PI_SANDBOX: process.env.NEXT_PUBLIC_PI_SANDBOX || 'true',
   },
-  async rewrites() {
-    return {
-      beforeFiles: [
-        {
-          source: '/downloads/:path*',
-          destination: '/api/download?direct=1&file=:path*',
-        },
-      ],
-    };
-  },
   async headers() {
     return [
       {
@@ -28,6 +18,23 @@ const nextConfig = {
           {
             key: 'Content-Type',
             value: 'text/plain',
+          },
+        ],
+      },
+      {
+        source: '/downloads/:path*',
+        headers: [
+          {
+            key: 'Access-Control-Allow-Origin',
+            value: '*',
+          },
+          {
+            key: 'Content-Disposition',
+            value: 'attachment',
+          },
+          {
+            key: 'Cache-Control',
+            value: 'no-cache',
           },
         ],
       },

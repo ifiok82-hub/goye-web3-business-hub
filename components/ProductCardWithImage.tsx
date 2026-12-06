@@ -5,6 +5,8 @@ import { Lock, CheckCircle2, Receipt, AlertCircle, Download } from 'lucide-react
 import { ProductData } from '../lib/products';
 import { API_BASE, handleIncompletePayment, initPiSdk } from '../lib/piClient';
 
+const DOWNLOAD_ORIGIN = 'https://goye-web3-business-hub.vercel.app';
+
 interface PaymentReceipt {
   receiptId: string;
   status: 'PAID';
@@ -29,6 +31,7 @@ export default function ProductCardWithImage({
   const [downloading, setDownloading] = useState(false);
   const [statusMsg, setStatusMsg] = useState<string | null>(null);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
+  const [downloadError, setDownloadError] = useState<string | null>(null);
   const [receipt, setReceipt] = useState<PaymentReceipt | null>(null);
   const [showContent, setShowContent] = useState(false);
 
@@ -304,48 +307,60 @@ export default function ProductCardWithImage({
     }
   }
 
-  async function handleDownloadPdf() {
+  async function handleDownload(productId: string | number, fileName: string) {
     if (downloading) return;
-    if (!receipt?.paymentId || !receipt?.txid) {
-      setErrorMsg('Verified Pi payment receipt is required to download this PDF.');
-      return;
-    }
-
     setDownloading(true);
-    setErrorMsg(null);
+    setDownloadError(null);
+
     try {
-      const res = await fetch(`${API_BASE}/download`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          paymentId: receipt.paymentId,
-          txid: receipt.txid,
-          productId: product.id,
-        }),
+      let activeReceipt = receipt;
+      if (!activeReceipt && typeof window !== 'undefined') {
+        try {
+          const savedReceipt = window.localStorage.getItem(`goye_receipt_${productId}`);
+          if (savedReceipt) {
+            activeReceipt = JSON.parse(savedReceipt) as PaymentReceipt;
+          }
+        } catch {
+          // Ignore restricted storage
+        }
+      }
+
+      const params = new URLSearchParams({ productId: String(productId) });
+      if (activeReceipt?.paymentId) params.set('paymentId', activeReceipt.paymentId);
+      if (activeReceipt?.txid) params.set('txid', activeReceipt.txid);
+      if (typeof window !== 'undefined') {
+        try {
+          const uid = window.sessionStorage?.getItem('pi_user_uid');
+          if (uid) params.set('userUid', uid);
+        } catch {
+          // Ignore restricted storage
+        }
+      }
+
+      console.log('DOWNLOAD START', productId);
+      const res = await fetch(`${DOWNLOAD_ORIGIN}/api/download?${params.toString()}`, {
+        method: 'GET',
       });
+      console.log('DOWNLOAD FETCH', res.status);
 
       if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(
-          typeof errData?.error === 'string' && errData.error
-            ? errData.error
-            : `Download rejected (HTTP ${res.status})`
-        );
+        setDownloadError('Download failed: tap again');
+        return;
       }
 
       const blob = await res.blob();
-      const blobUrl = window.URL.createObjectURL(blob);
-      const anchor = document.createElement('a');
-      anchor.href = blobUrl;
-      anchor.download = `goye-product-${product.id}.pdf`;
-      document.body.appendChild(anchor);
-      anchor.click();
-      anchor.remove();
-      window.URL.revokeObjectURL(blobUrl);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Failed to download module PDF.';
-      setErrorMsg(msg);
+      const url = window.URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      window.URL.revokeObjectURL(url);
+      console.log('DOWNLOAD DONE', productId);
+    } catch (e: any) {
+      console.log('DOWNLOAD ERROR', e?.message);
+      setDownloadError('Download failed: tap again');
     } finally {
       setDownloading(false);
     }
@@ -437,15 +452,17 @@ export default function ProductCardWithImage({
               ) : null}
               <button
                 type="button"
-                onClick={handleDownloadPdf}
+                onClick={() => handleDownload(product.id, product.downloadName)}
                 disabled={downloading}
                 className="w-full bg-[#D4AF37] hover:bg-[#e5c14b] disabled:opacity-50 text-[#0A1128] py-2.5 px-3 rounded-lg font-bold text-xs flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <Download className="w-3.5 h-3.5" />
-                <span>{downloading ? 'Verifying & Downloading...' : 'Download Module PDF'}</span>
+                <span>{downloading ? 'Downloading...' : 'Download Module PDF'}</span>
               </button>
-              {errorMsg ? (
-                <p className="text-[11px] text-red-300 break-words">{errorMsg}</p>
+              {downloadError ? (
+                <p className="text-xs text-red-400 font-semibold text-center break-words">
+                  {downloadError}
+                </p>
               ) : null}
             </div>
           ) : statusMsg ? (

@@ -1,0 +1,194 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [3 0 R 4 0 R 5 0 R] /Count 3 >>
+endobj
+3 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 9 0 R >> >> /Contents 6 0 R >>
+endobj
+4 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 9 0 R >> >> /Contents 7 0 R >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /F1 9 0 R >> >> /Contents 8 0 R >>
+endobj
+6 0 obj
+<< /Length 1684 >>
+stream
+BT
+/F1 15 Tf
+50 755 Td
+(GOYE-09: Trade Assurance Protocol) Tj
+/F1 10 Tf
+0 -22 Td
+(GOYE Web3 Business Hub   Official Enterprise Implementation Guide \(Page 1 of 3\)) Tj
+0 -20 Td
+(Module Reference: GOYE-09 | Testnet Price: 3 Test-Pi) Tj
+0 -15 Td
+(Order Memo Code: GOYE #9 Trade Assure) Tj
+0 -15 Td
+(Package File: GOYE-09-Trade-Assurance-Protocol.pdf) Tj
+0 -15 Td
+() Tj
+0 -15 Td
+(1. EXECUTIVE MODULE OVERVIEW) Tj
+0 -15 Td
+(Trade Assurance Protocol: Structured dispute resolution and bonded transaction milestone protection.) Tj
+0 -15 Td
+(Designed for global & African enterprises adopting verifiable digital trade operations,) Tj
+0 -15 Td
+(automated customer workflows, and non-custodial Pi Network commercial settlement.) Tj
+0 -15 Td
+() Tj
+0 -15 Td
+(2. CORE ARCHITECTURE & SYSTEM COMPONENTS) Tj
+0 -15 Td
+(- Identity Binding: Cryptographic Pioneer verification bound to non-custodial business state.) Tj
+0 -15 Td
+(- Two-Phase Approval: Server approval via /api/pi/approve followed by blockchain settlement) Tj
+0 -15 Td
+(  and final validation via /api/pi/complete using official Pi Platform v2 endpoints.) Tj
+0 -15 Td
+(- Zero-Custody Policy: Private keys and Pi Wallet passphrases never touch GOYE servers.) Tj
+0 -15 Td
+(- Cross-Domain Delivery: Synchronized across goye-web3-business-hub.vercel.app & PiNet.) Tj
+0 -15 Td
+() Tj
+0 -15 Td
+(3. DELIVERABLE INVENTORY INCLUDED IN THIS PACKAGE) Tj
+0 -15 Td
+(- Production configuration checklist & domain readiness matrix.) Tj
+0 -15 Td
+(- Role & permission boundaries for storefront, assistant hooks, and settlement receipts.) Tj
+0 -15 Td
+(- Audit verification procedures for blockchain transaction hash \(TXID\) reconciliation.) Tj
+0 -15 Td
+ET
+endstream
+endobj
+7 0 obj
+<< /Length 1529 >>
+stream
+BT
+/F1 15 Tf
+50 755 Td
+(Trade Assurance Protocol   Integration Playbook) Tj
+/F1 10 Tf
+0 -22 Td
+(GOYE Web3 Business Hub   Official Enterprise Implementation Guide \(Page 2 of 3\)) Tj
+0 -20 Td
+(Module Reference: GOYE-09   Deployment & Integration Playbook) Tj
+0 -15 Td
+() Tj
+0 -15 Td
+(4. STEP-BY-STEP ACTIVATION CHECKLIST) Tj
+0 -15 Td
+(Step A: Open GOYE Web3 Business Hub inside Pi Browser or verified production portal.) Tj
+0 -15 Td
+(Step B: Confirm Pi Testnet session badge displays Pi Verified Testnet.) Tj
+0 -15 Td
+(Step C: Verify completed payment receipt ID \(RCP-*\) and immutable blockchain TXID.) Tj
+0 -15 Td
+(Step D: Configure webhook intake, storefront metadata, and WhatsApp dispatch channels.) Tj
+0 -15 Td
+(Step E: Archive this 3-page playbook inside your enterprise compliance repository.) Tj
+0 -15 Td
+() Tj
+0 -15 Td
+(5. TECHNICAL CONFIGURATION & ENDPOINT CONTRACT) Tj
+0 -15 Td
+(- Canonical Module Endpoint: POST /api/pi/approve & POST /api/pi/complete) Tj
+0 -15 Td
+(- Protected Fulfillment Route: GET /api/download?productId=9) Tj
+0 -15 Td
+(- Integrity Rule: Orders marked PAID only after Pi Platform developer_completed === true.) Tj
+0 -15 Td
+(- CORS Origin Support: Verified for goyewebbusinessh3792.pinet.com & Vercel domains.) Tj
+0 -15 Td
+() Tj
+0 -15 Td
+(6. OPERATIONAL SLA & RELIABILITY STANDARDS) Tj
+0 -15 Td
+(- Approval response budget under 4.2 seconds to prevent Pi Wallet expiry timeouts.) Tj
+0 -15 Td
+(- Idempotent completion handling to safeguard buyers against duplicate network retries.) Tj
+0 -15 Td
+ET
+endstream
+endobj
+8 0 obj
+<< /Length 1577 >>
+stream
+BT
+/F1 15 Tf
+50 755 Td
+(Trade Assurance Protocol   Compliance & Support) Tj
+/F1 10 Tf
+0 -22 Td
+(GOYE Web3 Business Hub   Official Enterprise Implementation Guide \(Page 3 of 3\)) Tj
+0 -20 Td
+(Module Reference: GOYE-09   Governance, Compliance & Support) Tj
+0 -15 Td
+() Tj
+0 -15 Td
+(7. NON-CUSTODIAL GOVERNANCE & DATA SOVEREIGNTY) Tj
+0 -15 Td
+(- All customer inquiries, trade records, and cryptographic proofs remain business-owned.) Tj
+0 -15 Td
+(- SHA-256 verification metadata prevents silent alteration of commercial milestones.) Tj
+0 -15 Td
+(- Test-Pi transactions validate workflow readiness prior to regulated Mainnet activation.) Tj
+0 -15 Td
+() Tj
+0 -15 Td
+(8. SECURITY HARDENING CHECKLIST FOR OPERATORS) Tj
+0 -15 Td
+(- Never paste PI_API_KEY in frontend bundles or client repositories.) Tj
+0 -15 Td
+(- Validate amount, direction \(user_to_app\), and transaction.txid server-side on completion.) Tj
+0 -15 Td
+(- Keep Pi SDK v2.0 initialized in head before invoking authenticate or createPayment.) Tj
+0 -15 Td
+() Tj
+0 -15 Td
+(9. OFFICIAL SUPPORT & BUSINESS VERIFICATION DESK) Tj
+0 -15 Td
+(Organization: GOYE Technologies / GOYE Web3 Business Hub) Tj
+0 -15 Td
+(Official Email: goyedagosmessenterprise@gmail.com) Tj
+0 -15 Td
+(Official WhatsApp Support: +2348033584736 \(https://wa.me/2348033584736\)) Tj
+0 -15 Td
+(Verified Production Portal: https://goye-web3-business-hub.vercel.app) Tj
+0 -15 Td
+(PiNet Portal: https://goyewebbusinessh3792.pinet.com) Tj
+0 -15 Td
+() Tj
+0 -15 Td
+(Thank you for building trusted Web3 digital commerce on GOYE Web3 Business Hub.) Tj
+0 -15 Td
+ET
+endstream
+endobj
+9 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+xref
+0 10
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000127 00000 n 
+0000000253 00000 n 
+0000000379 00000 n 
+0000000505 00000 n 
+0000002241 00000 n 
+0000003822 00000 n 
+0000005451 00000 n 
+trailer
+<< /Size 10 /Root 1 0 R >>
+startxref
+5521
+%%EOF
